@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>오늘의 집중</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="page-wrapper">
+    <!-- 맨 위 헤더 -->
+    <header class="site-header">
+      <div class="header-info">
+        <h1 class="site-title">오늘의 집중</h1>
+        <p class="today-date" id="today-date">2026년 12월 3일 (목)</p>
+      </div>
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="다크 모드 전환">
+        🌙 다크 모드
+      </button>
+    </header>
+
+    <!-- 메인 카드 배치 -->
+    <main class="dashboard">
+      <!-- 왼쪽 위: ① 집중 타이머 -->
+      <section class="card timer-card" aria-labelledby="timer-heading">
+        <div class="card-header">
+          <h2 class="card-title" id="timer-heading">
+            <span class="card-num">①</span> 집중 타이머
+          </h2>
+          <span class="demo-badge" id="demo-badge" hidden>테스트 모드 (1분=1초)</span>
+        </div>
+
+        <div class="mode-tabs" role="tablist" aria-label="타이머 모드">
+          <button type="button" class="mode-tab is-active" data-mode="focus" role="tab" aria-selected="true">집중 25분</button>
+          <button type="button" class="mode-tab" data-mode="shortBreak" role="tab" aria-selected="false">짧은 휴식 5분</button>
+          <button type="button" class="mode-tab" data-mode="longBreak" role="tab" aria-selected="false">긴 휴식 15분</button>
+        </div>
+
+        <div class="timer-body">
+          <p class="timer-status" id="timer-status">집중 준비 완료</p>
+
+          <div class="timer-ring-wrapper">
+            <svg class="timer-ring" viewBox="0 0 220 220" aria-hidden="true">
+              <circle class="timer-ring-track" cx="110" cy="110" r="94" />
+              <circle class="timer-ring-progress" id="timer-ring-progress" cx="110" cy="110" r="94" />
+            </svg>
+            <div class="timer-clock" id="timer-display">25:00</div>
+          </div>
+
+          <p class="timer-message" id="timer-message" role="status" aria-live="polite" hidden></p>
+
+          <div class="current-focus-box">
+            <label class="focus-label" for="current-task-select">지금 하는 일</label>
+            <select class="focus-task-select" id="current-task-select">
+              <option value="">선택 안 함 (자유 집중)</option>
+            </select>
+          </div>
+
+          <div class="timer-controls">
+            <button type="button" class="btn btn-primary" id="timer-start-btn">시작</button>
+            <button type="button" class="btn btn-secondary" id="timer-pause-btn" disabled>일시정지</button>
+            <button type="button" class="btn btn-ghost" id="timer-reset-btn">초기화</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 오른쪽 위: ② 할 일 목록 -->
+      <section class="card todo-card" aria-labelledby="todo-heading">
+        <div class="card-header">
+          <h2 class="card-title" id="todo-heading">
+            <span class="card-num">②</span> 할 일 목록
+          </h2>
+          <span class="todo-summary" id="todo-summary">남은 할 일 0개 · 완료 0개</span>
+        </div>
+
+        <div class="todo-filters" role="group" aria-label="할 일 필터">
+          <button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">전체</button>
+          <button type="button" class="filter-btn" data-filter="active" aria-pressed="false">진행 중</button>
+          <button type="button" class="filter-btn" data-filter="completed" aria-pressed="false">완료</button>
+        </div>
+
+        <form class="todo-form" id="todo-form">
+          <div class="todo-input-row">
+            <input
+              type="text"
+              class="todo-input"
+              id="todo-input"
+              placeholder="오늘 할 공부를 입력하세요..."
+              aria-label="할 일 입력"
+              maxlength="80"
+            />
+            <button type="submit" class="btn btn-primary todo-add-btn" id="todo-add-btn">추가</button>
+          </div>
+
+          <div class="category-picker" role="radiogroup" aria-label="할 일 분류">
+            <span class="category-picker-label">분류</span>
+            <button type="button" class="cat-choice is-selected" data-category="과제" aria-pressed="true">
+              <span class="cat-dot" data-category="과제"></span>과제
+            </button>
+            <button type="button" class="cat-choice" data-category="독서" aria-pressed="false">
+              <span class="cat-dot" data-category="독서"></span>독서
+            </button>
+            <button type="button" class="cat-choice" data-category="운동" aria-pressed="false">
+              <span class="cat-dot" data-category="운동"></span>운동
+            </button>
+            <button type="button" class="cat-choice" data-category="기타" aria-pressed="false">
+              <span class="cat-dot" data-category="기타"></span>기타
+            </button>
+          </div>
+        </form>
+
+        <ul class="todo-list" id="todo-list"></ul>
+        <p class="todo-empty" id="todo-empty" hidden>아직 등록된 할 일이 없어요.</p>
+      </section>
+
+      <!-- 아래쪽 전체: ③ 오늘의 기록 -->
+      <section class="card record-card" aria-labelledby="record-heading">
+        <div class="card-header">
+          <h2 class="card-title" id="record-heading">
+            <span class="card-num">③</span> 오늘의 기록
+          </h2>
+          <button type="button" class="btn btn-ghost btn-sm" id="clear-records-btn">오늘 기록 비우기</button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">오늘 집중 횟수</span>
+            <strong class="stat-value" id="today-sessions-stat">0회</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">총 집중 시간</span>
+            <strong class="stat-value" id="today-minutes-stat">0분</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">완료한 할 일</span>
+            <strong class="stat-value" id="completed-todos-stat">0개</strong>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="chart-panel">
+            <h3 class="record-subtitle">오늘의 분류별 집중 시간</h3>
+            <div class="category-bars" id="category-bars"></div>
+          </div>
+
+          <div class="chart-panel">
+            <h3 class="record-subtitle">최근 7일 집중 시간</h3>
+            <div class="weekly-chart" id="weekly-chart"></div>
+          </div>
+        </div>
+
+        <div class="record-log-section">
+          <h3 class="record-subtitle">오늘 쌓인 공부 기록</h3>
+          <ul class="record-list" id="record-list"></ul>
+          <p class="record-empty" id="record-empty" hidden>아직 공부 기록이 없어요. 집중 타이머를 완료하면 자동으로 기록됩니다.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
